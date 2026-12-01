@@ -1,0 +1,425 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+	RENTRI
+	rentri-formulario-1.0.xsd
+
+	25/07/2025 - Versione 1.0		- Primo rilascio
+	28/07/2025 - Versione 1.0.1		- Eliminato riferimento a tipo Allegato
+	13/01/2026 - Versione 1.0.2		- Modificato il valore dell'attributo maxLength del simpleType Stringa500 al valore 500
+-->
+<xs:schema xmlns:fir="urn:it:rentri:formulari:1.0" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:enum="urn:it:rentri:enum:1.0" xmlns:com="urn:it:rentri:common:1.0" targetNamespace="urn:it:rentri:formulari:1.0" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:import namespace="urn:it:rentri:enum:1.0" schemaLocation="rentri-enum-1.0.xsd"/>
+	<xs:import namespace="urn:it:rentri:common:1.0" schemaLocation="rentri-common-1.0.xsd"/>
+	<xs:element name="DatiPartenza" type="fir:DatiPartenza">
+		<xs:annotation>
+			<xs:documentation xml:lang="IT">Dati del documento</xs:documentation>
+		</xs:annotation>
+		<xs:key name="traspId">
+			<xs:selector xpath="./fir:Trasportatori/fir:Trasportatore"/>
+			<xs:field xpath="@id"/>
+		</xs:key>
+	</xs:element>
+	<xs:element name="Destinatario" type="fir:DestinatarioSuccessivo"/>
+	<xs:element name="Annotazione" type="fir:AnnotazioneAggiuntiva"/>
+	<xs:element name="Annullamento" type="fir:Annullamento"/>
+	<xs:element name="Metadati" type="fir:Metadati"/>
+	<xs:element name="SostaTecnica" type="fir:SostaTecnica"/>
+	<xs:element name="TrasbordoParziale" type="fir:TrasbordoParziale"/>
+	<xs:element name="TrasbordoTotale" type="fir:TrasbordoTotale"/>
+	<xs:element name="Trasporto" type="fir:Trasporto"/>
+	<xs:element name="Accettazione" type="fir:Accettazione"/>
+	<xs:complexType name="Metadati">
+		<xs:sequence>
+			<xs:element name="Versione" type="xs:token"/>
+			<xs:element name="DataCreazione" type="xs:dateTime"/>
+			<xs:element name="Autore" type="fir:Autore"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Autore">
+		<xs:annotation>
+			<xs:documentation xml:lang="IT">Dati del produttore software</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="IdSoftware" type="xs:string"/>
+			<xs:element name="EmailURI" type="fir:EmailAddress" minOccurs="0"/>
+			<xs:element name="VersioneSoftware" type="xs:string" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="EmailAddress">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="100"/>
+			<xs:pattern value="[^@]+@[^\.]+\..+"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NumeroFIR">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="20"/>
+			<xs:pattern value="[BCDFGHJKLMNPQRSTVWXYZ]{4,6}[ \t-/_]*([0-9]+)[ \t-/_]*[BCDFGHJKLMNPQRSTVWXYZ]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Annotazione">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="10000"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Stringa1000">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="1000"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Stringa500">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="500"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Stringa100">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="100"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Token50">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="50"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Token20">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="20"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Token10">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="10"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="DatiPartenza">
+		<xs:sequence>
+			<xs:element name="DataEmissione" type="xs:date" minOccurs="0"/>
+			<xs:element name="NumeroFIR" type="fir:NumeroFIR"/>
+			<xs:choice maxOccurs="1">
+				<xs:element name="Produttore" type="fir:Produttore" minOccurs="0"/>
+				<xs:element name="TrasbordoParzialeOrigine" type="fir:TrasbordoParzialeOrigine" minOccurs="0"/>
+			</xs:choice>
+			<xs:element name="Destinatario" type="fir:Destinatario"/>
+			<xs:element name="Trasportatori" type="fir:Trasportatori"/>
+			<xs:element name="Intermediari" type="fir:Intermediari" minOccurs="0"/>
+			<xs:element name="Rifiuto" type="fir:Rifiuto"/>
+			<xs:element name="Annotazioni" type="fir:Annotazione" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Anagrafica">
+		<xs:sequence>
+			<xs:element name="CodiceFiscale" type="fir:CodiceFiscaleNazione"/>
+			<xs:element name="Denominazione" type="fir:Stringa1000"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Indirizzo">
+		<xs:sequence>
+			<xs:element name="Citta" type="fir:Citta"/>
+			<xs:element name="Indirizzo" type="fir:Stringa100"/>
+			<xs:element name="Civico" type="fir:Token20" minOccurs="0"/>
+			<xs:element name="CAP" type="fir:Token20" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="NazioneId">
+		<xs:restriction base="xs:token">
+			<xs:pattern value="[a-zA-Z]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CodiceIstat">
+		<xs:restriction base="xs:token">
+			<xs:pattern value="[0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="Comune">
+		<xs:simpleContent>
+			<xs:extension base="fir:Stringa100">
+				<xs:attribute name="istat" type="fir:CodiceIstat" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="CittaEstera">
+		<xs:simpleContent>
+			<xs:extension base="fir:Stringa100">
+				<xs:attribute name="nazioneId" type="fir:NazioneId" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="Citta">
+		<xs:choice maxOccurs="1">
+			<xs:element name="Comune" type="fir:Comune"/>
+			<xs:element name="CittaEstera" type="fir:CittaEstera"/>
+		</xs:choice>
+	</xs:complexType>
+	<xs:complexType name="CodiceFiscaleNazione">
+		<xs:simpleContent>
+			<xs:extension base="com:CodiceFiscale">
+				<xs:attribute name="nazioneId" type="fir:NazioneId" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="Produttore">
+		<xs:complexContent>
+			<xs:extension base="fir:Anagrafica">
+				<xs:sequence>
+					<xs:element name="NumIscrSito" type="com:NumIscrSito" minOccurs="0"/>
+					<xs:element name="Indirizzo" type="fir:Indirizzo"/>
+					<xs:element name="LuogoProduzione" type="fir:Indirizzo" minOccurs="0"/>
+					<xs:element name="Autorizzazione" type="fir:Autorizzazione" minOccurs="0"/>
+					<xs:element name="NumeroIscrizioneAlbo" type="fir:Token10" minOccurs="0"/>
+					<xs:element name="Detentore" type="xs:boolean" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="Destinatario">
+		<xs:complexContent>
+			<xs:extension base="fir:Anagrafica">
+				<xs:sequence>
+					<xs:element name="NumIscrSito" type="com:NumIscrSito" minOccurs="0"/>
+					<xs:element name="Indirizzo" type="fir:Indirizzo"/>
+					<xs:element name="Autorizzazione" type="fir:Autorizzazione" minOccurs="0"/>
+					<xs:element name="NumeroIscrizioneAlbo" type="fir:Token10" minOccurs="0"/>
+					<xs:element name="Attivita" type="fir:OperazioneRecuperoSmaltimento" minOccurs="0" />
+				</xs:sequence>
+				<xs:attribute name="id" type="xs:unsignedByte" use="optional"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="DestinatarioSuccessivo">
+		<xs:complexContent>
+			<xs:extension base="fir:Destinatario"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="Trasportatore">
+		<xs:complexContent>
+			<xs:extension base="fir:Anagrafica">
+				<xs:sequence>
+					<xs:element name="NumIscrSito" type="com:NumIscrSito" minOccurs="0"/>
+					<xs:element name="NumeroIscrizioneAlbo" type="fir:Token10" minOccurs="0"/>
+					<xs:element name="TipoTrasporto" type="enum:TipoTrasporto"/>
+				</xs:sequence>
+				<xs:attribute name="id" type="xs:unsignedByte" use="required"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="TrasportatoreTrasbordo">
+		<xs:complexContent>
+			<xs:extension base="fir:Anagrafica">
+				<xs:sequence>
+					<xs:element name="NumeroIscrizioneAlbo" type="fir:Token10" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="Trasportatori">
+		<xs:sequence>
+			<xs:element name="Trasportatore" type="fir:Trasportatore" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Intermediario">
+		<xs:complexContent>
+			<xs:extension base="fir:Anagrafica">
+				<xs:sequence>
+					<xs:element name="NumeroIscrizioneAlbo" type="fir:Token10" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="Intermediari">
+		<xs:sequence>
+			<xs:element name="Intermediario" type="fir:Intermediario" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Autorizzazione">
+		<xs:sequence>
+			<xs:element name="Numero" type="fir:Token50"/>
+			<xs:element name="Tipo" type="enum:TipoAutorizzazione" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Rifiuto">
+		<xs:sequence>
+			<xs:element name="CodiceEER" type="fir:CodiceEER"/>
+			<xs:element name="Descrizione" type="fir:Stringa500" minOccurs="0"/>
+			<xs:element name="Provenienza" type="enum:ProvenienzaRifiuto"/>
+			<xs:element name="CaratteristicheChimicoFisiche" type="fir:Stringa500" minOccurs="0"/>
+			<xs:element name="ClassiPericolo" type="fir:ClassiPericolo" minOccurs="0">
+				<xs:unique name="ClassiPericoloUnique">
+					<xs:selector xpath="fir:ClassePericolo"/>
+					<xs:field xpath="."/>
+				</xs:unique>
+			</xs:element>
+			<xs:element name="StatoFisico" type="enum:StatiFisici"/>
+			<xs:element name="Quantita" type="fir:QuantitaUm" minOccurs="0"/>
+			<xs:element name="VerificatoInPartenza" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="AnalisiClassificazione" type="fir:AnalisiClassificazione" minOccurs="0"/>
+			<xs:element name="TrasportoADR" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="DatiADR" type="fir:DatiADR" minOccurs="0"/>
+			<xs:element name="Rinfusa" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="NumeroColli" type="fir:Token50" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="CodiceEER">
+		<xs:restriction base="xs:token">
+			<xs:pattern value="[0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="ClassiPericolo">
+		<xs:sequence>
+			<xs:element name="ClassePericolo" type="enum:CaratteristichePericolo" minOccurs="0" maxOccurs="15"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="QuantitaNoUm">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="13"/>
+			<xs:fractionDigits value="3"/>
+			<xs:minInclusive value="0"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="QuantitaUm">
+		<xs:simpleContent>
+			<xs:extension base="fir:QuantitaNoUm">
+				<xs:attribute name="unitaMisura" type="enum:UnitaMisura" use="required"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="QuantitaKg">
+		<xs:simpleContent>
+			<xs:extension base="fir:QuantitaNoUm">
+				<xs:attribute name="unitaMisura" use="required" fixed="kg"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="AnalisiClassificazione">
+		<xs:sequence>
+			<xs:element name="Tipo" type="enum:TipoAnalisiClassificazione" />
+			<xs:element name="Numero" type="fir:Token50"/>
+			<xs:element name="Data" type="xs:date" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="DatiADR">
+		<xs:sequence>
+			<xs:element name="NumeroONU" type="fir:Token20" minOccurs="0"/>
+			<xs:element name="Classe" type="fir:Token20" minOccurs="0"/>
+			<xs:element name="Note" type="fir:Stringa500" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="OperazioneRecuperoSmaltimento">
+		<xs:restriction base="enum:DestinazioniRifiuto">
+			<xs:pattern value="[RD][0-9]+"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:complexType name="Trasporto">
+		<xs:choice maxOccurs="1">
+			<xs:element name="TrasportoTerrestre" type="fir:TrasportoTerrestre"/>
+			<xs:element name="TrasportoFerroviario" type="fir:TrasportoFerroviario"/>
+			<xs:element name="TrasportoMarittimo" type="fir:TrasportoMarittimo"/>
+		</xs:choice>
+		<xs:attribute name="idRef" type="xs:unsignedByte" use="required"/>
+	</xs:complexType>
+	<xs:group name="TrasportoCommon">
+		<xs:sequence>
+			<xs:element name="Annotazioni" type="fir:Annotazione" minOccurs="0"/>
+			<xs:element name="DataOraInizioTrasporto" type="xs:dateTime"/>
+		</xs:sequence>
+	</xs:group>
+	<xs:complexType name="TrasportoBase">
+	</xs:complexType>
+	<xs:complexType name="TrasportoTerrestre">
+		<xs:complexContent>
+			<xs:extension base="fir:TrasportoBase">
+				<xs:sequence>
+					<xs:element name="Conducente" type="fir:Conducente"/>
+					<xs:element name="TargaAutomezzo" type="fir:Token10" minOccurs="0"/>
+					<xs:element name="TargaRimorchio" type="fir:Token10" minOccurs="0"/>
+					<xs:element name="Percorso" type="fir:Stringa1000" minOccurs="0"/>
+					<xs:element name="PresaInCaricoRimorchioPrecedente" type="xs:boolean" minOccurs="0"/>
+					<xs:group ref="fir:TrasportoCommon"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="Conducente">
+		<xs:sequence>
+			<xs:element name="Nome" type="fir:Token50"/>
+			<xs:element name="Cognome" type="fir:Token50"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="TrasportoMarittimo">
+		<xs:complexContent>
+			<xs:extension base="fir:TrasportoBase">
+				<xs:sequence>
+					<xs:element name="Nave" type="fir:Token50"/>
+					<xs:element name="IMDG" type="xs:boolean"/>
+					<xs:group ref="fir:TrasportoCommon"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="TrasportoFerroviario">
+		<xs:complexContent>
+			<xs:extension base="fir:TrasportoBase">
+				<xs:sequence>
+					<xs:element name="Treno" type="fir:Token50"/>
+					<xs:element name="RID" type="xs:boolean" />
+					<xs:element name="Tratta" type="fir:Token50" minOccurs="0"/>
+					<xs:group ref="fir:TrasportoCommon"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="SostaTecnica">
+		<xs:sequence>
+			<xs:element name="CodiceFiscaleDitta" type="com:CodiceFiscale"/>
+			<xs:element name="LuogoStazionamento" type="fir:Stringa1000"/>
+			<xs:element name="DataOraSospensione" type="xs:dateTime"/>
+			<xs:element name="DataOraRipresa" type="xs:dateTime"/>
+		</xs:sequence>
+		<xs:attribute name="idRef" type="xs:unsignedByte" use="required"/>
+	</xs:complexType>
+	<xs:complexType name="TrasbordoTotale">
+		<xs:sequence>
+			<xs:element name="Trasportatore" type="fir:Trasportatore"/>
+			<xs:element name="PresaInCarico" type="fir:TrasportoTerrestre"/>
+		</xs:sequence>
+		<xs:attribute name="idRef" type="xs:unsignedByte" use="required"/>
+	</xs:complexType>
+	<xs:complexType name="TrasbordoParziale">
+		<xs:sequence>
+			<xs:element name="Trasportatore" type="fir:TrasportatoreTrasbordo"/>
+			<xs:element name="NumeroFIR" type="fir:NumeroFIR"/>
+			<xs:element name="QuantitaResidua" type="fir:QuantitaUm"/>
+			<xs:element name="Causale" type="fir:Stringa1000"/>
+		</xs:sequence>
+		<xs:attribute name="idRef" type="xs:unsignedByte" use="required"/>
+	</xs:complexType>
+	<xs:complexType name="TrasbordoParzialeOrigine">
+		<xs:sequence>
+			<xs:element name="NumeroFIR" type="fir:NumeroFIR"/>
+			<xs:element name="ProduttoreOriginario" type="fir:Anagrafica"/>
+			<xs:element name="Causale" type="fir:Stringa1000"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Accettazione">
+		<xs:sequence>
+			<xs:element name="TipoAccettazione" type="enum:TipoAccettazione"/>
+			<xs:element name="QuantitaAccettata" type="fir:QuantitaKg" minOccurs="0"/>
+			<xs:element name="CausaleRespingimento" type="enum:CausaliRespingimento" minOccurs="0"/>
+			<xs:element name="DataOraArrivo" type="xs:dateTime"/>
+			<xs:element name="MotivoRespingimento" type="fir:Stringa1000" minOccurs="0"/>
+			<xs:element name="AttesaVerificaAnalitica" type="xs:boolean" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="idRef" type="xs:unsignedByte" use="optional" />
+	</xs:complexType>
+	<xs:complexType name="AnnotazioneAggiuntiva">
+		<xs:sequence>
+			<xs:element name="CodiceFiscaleDitta" type="com:CodiceFiscale"/>
+			<xs:element name="Annotazione" type="fir:Annotazione"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="Annullamento">
+		<xs:sequence>
+			<xs:element name="Note" type="xs:string" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>
