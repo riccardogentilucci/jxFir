@@ -5,26 +5,15 @@ import java.nio.charset.StandardCharsets;
 /** Sample xFIR contents used by the tests. */
 final class Samples {
 
-    static final String NUMERO_FIR = "RRTPC 000068 YP";
+    /** The FIR number of the samples ({@code rentri.numero-fir}), vidimated for the operator 03991350376. */
+    static final String NUMERO_FIR = OnlineValidation.required("rentri.numero-fir");
 
     private Samples() {
     }
 
-    /** A virtual stamp XML similar to the one returned by the RENTRI "vidimazione" API (signature omitted). */
+    /** The signed virtual stamp XML of {@link #NUMERO_FIR}, downloaded from the RENTRI demo API. */
     static byte[] vidimazione() {
-        return ("""
-                <?xml version="1.0" encoding="utf-8"?>
-                <fd:eFIR xmlns:fd="urn:it:rentri:vidimazione-fir:1.0">
-                  <fd:Progressivo>68</fd:Progressivo>
-                  <fd:NumeroFir>%s</fd:NumeroFir>
-                  <fd:CheckSum>YP</fd:CheckSum>
-                  <fd:DataRichiesta>2024-11-05T10:00:00Z</fd:DataRichiesta>
-                  <fd:CodiceFiscaleSoggetto>01234567890</fd:CodiceFiscaleSoggetto>
-                  <fd:CodiceBlocco>RRTPC</fd:CodiceBlocco>
-                  <fd:CCIAANome>ROMA</fd:CCIAANome>
-                  <fd:NumIscrSito>OP1000000000001-RM0001</fd:NumIscrSito>
-                </fd:eFIR>
-                """.formatted(NUMERO_FIR)).getBytes(StandardCharsets.UTF_8);
+        return OnlineValidation.vidimazione(NUMERO_FIR);
     }
 
     /** CBOR bytes of the QR code (a CBOR byte string, content irrelevant for the tests). */
@@ -40,17 +29,17 @@ final class Samples {
         return ("""
                 <?xml version="1.0" encoding="UTF-8"?>
                 <fir:DatiPartenza xmlns:fir="urn:it:rentri:formulari:1.0">
-                  <fir:DataEmissione>2024-11-05</fir:DataEmissione>
+                  <fir:DataEmissione>2025-01-16</fir:DataEmissione>
                   <fir:NumeroFIR>%s</fir:NumeroFIR>
                   <fir:Produttore>
-                    <fir:CodiceFiscale nazioneId="IT">01234567890</fir:CodiceFiscale>
+                    <fir:CodiceFiscale nazioneId="IT">03991350376</fir:CodiceFiscale>
                     <fir:Denominazione>Produttore Srl</fir:Denominazione>
-                    <fir:NumIscrSito>OP1000000000001-RM0001</fir:NumIscrSito>
+                    <fir:NumIscrSito>OP2404BPA000004-BO0001</fir:NumIscrSito>
                     <fir:Indirizzo>
-                      <fir:Citta><fir:Comune istat="058091">Roma</fir:Comune></fir:Citta>
-                      <fir:Indirizzo>Via Roma</fir:Indirizzo>
+                      <fir:Citta><fir:Comune istat="037006">Bologna</fir:Comune></fir:Citta>
+                      <fir:Indirizzo>Via Bologna</fir:Indirizzo>
                       <fir:Civico>1</fir:Civico>
-                      <fir:CAP>00100</fir:CAP>
+                      <fir:CAP>40100</fir:CAP>
                     </fir:Indirizzo>
                   </fir:Produttore>
                   <fir:Destinatario>
@@ -88,7 +77,7 @@ final class Samples {
                   <fir:TrasportoTerrestre>
                     <fir:Conducente><fir:Nome>Mario</fir:Nome><fir:Cognome>Rossi</fir:Cognome></fir:Conducente>
                     <fir:TargaAutomezzo>AB123CD</fir:TargaAutomezzo>
-                    <fir:DataOraInizioTrasporto>2024-11-05T11:00:00Z</fir:DataOraInizioTrasporto>
+                    <fir:DataOraInizioTrasporto>2025-01-16T11:00:00Z</fir:DataOraInizioTrasporto>
                   </fir:TrasportoTerrestre>
                 </fir:Trasporto>
                 """.formatted(idRef)).getBytes(StandardCharsets.UTF_8);

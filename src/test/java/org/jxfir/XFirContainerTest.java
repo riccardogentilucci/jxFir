@@ -72,6 +72,7 @@ class XFirContainerTest {
         assertTrue(r2.isValid(true), r2::toString);
         assertTrue(r2.getWarnings().isEmpty(), r2::toString);
         assertEquals(2, r2.getSignatures().size());
+        OnlineValidation.assertValidExceptCertificates(step2);
 
         // 2. an annotation added during transport
         XFirContainer a = XFirContainer.open(step2);
@@ -88,7 +89,7 @@ class XFirContainerTest {
         XFirContainer d = XFirContainer.open(step3);
         Accettazione acc = new Accettazione();
         acc.setTipoAccettazione(TipoAccettazione.A);
-        acc.setDataOraArrivo(DatatypeFactory.newInstance().newXMLGregorianCalendar("2024-11-05T15:00:00Z"));
+        acc.setDataOraArrivo(DatatypeFactory.newInstance().newXMLGregorianCalendar("2025-01-16T15:00:00Z"));
         String accName = d.addAccettazione(acc);
         d.signFor(accName, destinatario.token(), destinatario.key());
         Path file = Files.createTempFile("fir", XFirNames.FILE_EXTENSION);
@@ -107,6 +108,7 @@ class XFirContainerTest {
             assertEquals(List.of("partenza.xml", "trasporto001.xml", "annotazione001.xml", "accettazione.xml"),
                     report.getSignature("signatures-accettazione.xml").orElseThrow().coveredFiles());
             assertEquals("Destinatario", report.getSignature("signatures-accettazione.xml").orElseThrow().signedBy());
+            OnlineValidation.assertValidExceptCertificates(Files.readAllBytes(file));
 
             // the original entries and signatures are untouched
             XFirContainer reopened = XFirContainer.open(file);
@@ -170,6 +172,7 @@ class XFirContainerTest {
         assertTrue(sigText.matches("(?s).*<ds:KeyInfo Id=\"([^\"]+)\".*")
                 && sigText.contains("URI=\"#" + sigText.replaceFirst("(?s).*<ds:KeyInfo Id=\"([^\"]+)\".*", "$1") + "\""),
                 "KeyInfo must be signed");
+        OnlineValidation.assertValidExceptCertificates(zip);
     }
 
     @Test
@@ -192,6 +195,7 @@ class XFirContainerTest {
         XFirValidationReport report = validator().validate(fir);
         assertTrue(report.isValid(true), report::toString);
         assertEquals(XFirNames.SIGNATURE_PRODUTTORE_TRASPORTATORE, report.getSignatures().get(0).fileName());
+        OnlineValidation.assertValidExceptCertificates(fir.toByteArray());
     }
 
     @Test
@@ -286,6 +290,10 @@ class XFirContainerTest {
         XFirValidationReport report = validator().validate(out.toByteArray());
         assertFalse(report.isValid(), report::toString);
         assertFalse(report.getSignatures().get(0).intact());
+
+        XFirOnlineValidationReport online = OnlineValidation.validator().validate(out.toByteArray());
+        assertFalse(online.isValidIgnoring(OnlineValidation::isUntrustedCertificate), online::toString);
+        assertTrue(online.getErrors().stream().anyMatch(c -> c.is("asicFirmaFile")), online::toString);
     }
 
     @Test
@@ -297,6 +305,7 @@ class XFirContainerTest {
         assertTrue(report.isValid(), report::toString);
         assertFalse(report.isValid(true));
         assertFalse(report.getSignatures().get(0).trustedChain());
+        OnlineValidation.assertValidExceptCertificates(fir.toByteArray());
     }
 
     @Test

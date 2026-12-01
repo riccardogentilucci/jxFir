@@ -86,6 +86,26 @@ report.getErrors(); report.getWarnings(); report.getSignatures(); report.getDssR
 The validator works offline: AIA, OCSP and CRL fetching are disabled. To enable them, pass your own
 DSS `CertificateVerifier` with `withCertificateVerifier`.
 
+### Validate online with RENTRI
+
+`XFirOnlineValidator` sends the xFIR to the RENTRI API
+[`POST /formulari/v1.0/xfir/valida`](https://demoapi.rentri.gov.it/docs?api=formulari&v=v1.0#/paths/xfir-valida/post)
+and polls the asynchronous transaction until the result is available. Requests are authenticated with the AgID
+patterns ID_AUTH_REST_02 and INTEGRITY_REST_01 (`Authorization` and `Agid-JWT-Signature` JWTs). Sign them with a
+certificate recognized by RENTRI, such as the *certificato di dominio RENTRI* (`.p12`). The demo environment is
+used by default; call `.production()` on the builder for production.
+
+```java
+XFirOnlineValidator online = XFirOnlineValidator.fromPkcs12(Path.of("interop.p12"), password).build();
+XFirOnlineValidationReport r = online.validate(fir.toByteArray());
+r.isValid();                       // RENTRI "valido"
+r.getErrors(); r.getWarnings();    // failed checks (formato, schema, firme, vidimazione)
+r.isValidIgnoring(c -> c.is(XFirOnlineValidationReport.CHECK_SIGNING_CERTIFICATE)); // ignore unrecognized certificates
+```
+
+The JWT issuer (`iss`) comes from the certificate subject (organizationIdentifier, serialNumber or CN).
+Use `.issuer(...)` to set it explicitly.
+
 ## Specification rules implemented
 
 **Container layout**
@@ -120,4 +140,22 @@ DSS `CertificateVerifier` with `withCertificateVerifier`.
 
 - `eu.europa.ec.joinup.sd-dss`: `dss-xades`, `dss-asic-xades`, `dss-validation`, `dss-policy-jaxb`, `dss-token` (LGPL 2.1)
 - Jakarta XML Binding / GlassFish JAXB runtime
+- Jackson databind (RENTRI online validation API)
 - Test: JUnit 5, BouncyCastle (test PKI)
+
+## Tests
+
+The tests also validate the produced xFIR files online with the RENTRI demo API. They expect every check to pass
+except `asicCertificatoFirma`, because the test signing certificates come from a self-signed test CA.
+`src/test/resources/rentri.properties` configures the RENTRI certificate:
+
+- `rentri.p12`: a classpath resource or file path;
+- `rentri.p12.password`: its password;
+- `rentri.numero-fir`: the FIR number of the test samples (e.g. `RRTPC 000068 YP`), vidimated for the operator
+  `03991350376`. Its signed vidimazione XML is downloaded from the RENTRI API
+  `GET /vidimazione-formulari/v1.0/{codice_blocco}/{progressivo}?xml=true`, where `codice_blocco` is the first
+  alphabetic token of the number and `progressivo` the following numeric token (`RRTPC/68`);
+- optional overrides: `rentri.base-uri`, `rentri.audience`, `rentri.issuer` and `rentri.vidimazione-uri`
+  (default `https://demoapi.rentri.gov.it/vidimazione-formulari/v1.0/`).
+
+You can override each key with a JVM system property, e.g. `mvn test -Drentri.p12=/path/cert.p12`.

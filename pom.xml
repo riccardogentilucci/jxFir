@@ -16,6 +16,7 @@
         <dss.version>6.5.1</dss.version>
         <jaxb.version>4.0.9</jaxb.version>
         <junit.version>5.13.4</junit.version>
+        <jackson.version>2.19.2</jackson.version>
     </properties>
 
     <dependencyManagement>
@@ -87,6 +88,13 @@
             <artifactId>jaxb-runtime</artifactId>
             <version>${jaxb.version}</version>
             <scope>compile</scope>
+        </dependency>
+
+        <!-- JSON for the RENTRI online validation API -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
 
         <dependency>
